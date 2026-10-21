@@ -80,6 +80,16 @@ python fretboard.py -o samples/bass4_E_major_jianpu_showall.png -i bass4 -l jian
 
 ![bass4 E major jianpu show all](samples/bass4_E_major_jianpu_showall.png)
 
+### 4 弦貝斯 C 大調，21 格，主音標紅
+
+用 `-f` 指定要畫到第幾格（1–36）。
+
+```bash
+python fretboard.py -o samples/bass4_C_major_21fret.png -i bass4 -k C -s major -f 21 --highlight-root
+```
+
+![bass4 C major 21 frets](samples/bass4_C_major_21fret.png)
+
 ### 5 弦貝斯全部音，24 格，真實琴格比例
 
 ```bash
@@ -102,7 +112,7 @@ python fretboard.py -o samples/bass6_C_major_notes.png -i bass6 -k C -s major --
 |---|---|
 | `-i, --instrument` | `guitar`（預設）、`guitar7`、`bass4`、`bass5`、`bass6`、`ukulele` |
 | `-t, --tuning` | 自訂調弦，由低音弦到高音弦，例如 `"D2 A2 D3 G3 B3 E4"` |
-| `-f, --frets` | 格數（預設 12） |
+| `-f, --frets` | 格數，1–36（預設 12） |
 | `-l, --labels` | `note` 音名、`jianpu` 簡譜、`octave` 含八度（C4） |
 | `-k, --key` | 調性 / 主音；簡譜時就是「1」的音（預設 C） |
 | `-s, --scale` | `major`（預設）、`minor`、`harmonic-minor`、`melodic-minor`、`pentatonic-major`、`pentatonic-minor`、`blues`、`dorian`、`mixolydian`、`all` |
