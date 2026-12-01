@@ -106,6 +106,28 @@ python fretboard.py -o samples/bass6_C_major_notes.png -i bass6 -k C -s major --
 
 ![bass6 C major notes](samples/bass6_C_major_notes.png)
 
+### 和弦組成音：C、Cm、Cmaj7、C7（只畫 0–5 格）
+
+用 `-c` 指定和弦，圖上只顯示和弦組成音，根音標紅；`-f 5` 只畫到第 5 格。
+
+```bash
+python fretboard.py -c C     -f 5 -o samples/guitar_C_chord_0-5.png
+python fretboard.py -c Cm    -f 5 -o samples/guitar_Cm_chord_0-5.png
+python fretboard.py -c Cmaj7 -f 5 -o samples/guitar_Cmaj7_chord_0-5.png
+python fretboard.py -c C7    -f 5 -o samples/guitar_C7_chord_0-5.png
+```
+
+![C chord](samples/guitar_C_chord_0-5.png)
+![Cm chord](samples/guitar_Cm_chord_0-5.png)
+![Cmaj7 chord](samples/guitar_Cmaj7_chord_0-5.png)
+![C7 chord](samples/guitar_C7_chord_0-5.png)
+
+想看其他把位，用 `--start-fret` 裁切指板，例如第 7–11 格、簡譜（和弦音會顯示成 1 b3 5 b7）：
+
+```bash
+python fretboard.py -c Cm7 --start-fret 7 -f 11 -l jianpu -o cm7_7-11.png
+```
+
 ## 參數
 
 | 參數 | 說明 |
@@ -116,6 +138,8 @@ python fretboard.py -o samples/bass6_C_major_notes.png -i bass6 -k C -s major --
 | `-l, --labels` | `note` 音名、`jianpu` 簡譜、`octave` 含八度（C4） |
 | `-k, --key` | 調性 / 主音；簡譜時就是「1」的音（預設 C） |
 | `-s, --scale` | `major`（預設）、`minor`、`harmonic-minor`、`melodic-minor`、`pentatonic-major`、`pentatonic-minor`、`blues`、`dorian`、`mixolydian`、`all` |
+| `-c, --chord` | 只顯示和弦組成音（會取代 `-k` / `-s`），例如 `C`、`Cm`、`Cmaj7`、`C7`、`Cm7`、`Cdim`、`Csus4`、`Cadd9`、`F#m7b5` |
+| `--start-fret` | 從第幾格開始畫（預設 0 = 含空弦與琴枕）；和 `-f` 一起用來裁切指板，例如 `--start-fret 5 -f 8` |
 | `--show-all` | 調外音也畫出來（空心圓） |
 | `--accidental` | `sharp` / `flat` / `auto`；簡譜 auto 會用 #4、b3、b6、b7 這類常見寫法 |
 | `--highlight-root` | 音名模式也把主音標紅（簡譜模式一律標紅 1） |
