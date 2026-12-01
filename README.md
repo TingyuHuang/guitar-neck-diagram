@@ -117,10 +117,9 @@ python fretboard.py -i bass4 -c Cmaj7 --start-fret 2 -f 5 -o samples/bass4_Cmaj7
 python fretboard.py -i bass4 -c C7 --start-fret 2 -f 5 -o samples/bass4_C7_chord_2-5.png
 ```
 
-![C chord](samples/bass4_C_chord_2-5.png)
-![Cm chord](samples/bass4_Cm_chord_3-6.png)
-![Cmaj7 chord](samples/bass4_Cmaj7_chord_2-5.png)
-![C7 chord](samples/bass4_C7_chord_2-5.png)
+四張合成一張（[`samples/bass4_C_chords_all.png`](samples/bass4_C_chords_all.png)）：
+
+![C, Cm, Cmaj7, C7 chords on 4-string bass](samples/bass4_C_chords_all.png)
 
 想看其他把位，用 `--start-fret` 裁切指板，例如第 7–11 格、簡譜（和弦音會顯示成 1 b3 5 b7）：
 
