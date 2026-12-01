@@ -159,13 +159,13 @@ def load_font(size):
 THEMES = {
     "light": dict(
         bg="#ffffff", board="#f3e2c3", fret="#9a9a9a", nut="#2b2b2b",
-        string="#555555", inlay="#d8c39e", text="#222222",
+        string="#555555", inlay="#a8875a", text="#222222",
         dot="#2f6db5", dot_text="#ffffff", root="#d1452f", root_text="#ffffff",
         other="#ffffff", other_text="#555555", other_edge="#aaaaaa",
     ),
     "dark": dict(
         bg="#1c1c1e", board="#3b2a1d", fret="#b8b8b8", nut="#e8e2d0",
-        string="#d8d0c0", inlay="#5a4430", text="#eeeeee",
+        string="#d8d0c0", inlay="#8a6a48", text="#eeeeee",
         dot="#4c8fe0", dot_text="#ffffff", root="#e85d43", root_text="#ffffff",
         other="#2c2c2e", other_text="#bbbbbb", other_edge="#777777",
     ),
