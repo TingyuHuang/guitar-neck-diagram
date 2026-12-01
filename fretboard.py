@@ -226,7 +226,7 @@ def draw(args):
     left = (70 if show_open else 30) * k   # room for open-string labels + nut
     top = (70 if args.title else 30) * k
     by_octave = args.color_by == "octave"
-    bottom = (90 if by_octave else 50) * k   # fret numbers (+ octave legend)
+    bottom = (90 if by_octave and args.legend else 50) * k   # fret numbers (+ octave legend)
     right = 30 * k
     xs = fret_positions(first, last, fret_w, args.spacing)
     board_w = xs[-1]
@@ -318,7 +318,7 @@ def draw(args):
             d.text((cx, y), label_for(midi, key_pc, args.labels, args.accidental, spelling),
                    fill=txt, font=f_dot, anchor="mm")
 
-    if by_octave and octaves_used:
+    if by_octave and args.legend and octaves_used:
         names = FLAT_NAMES if args.accidental == "flat" else SHARP_NAMES
         root = (spelling or {}).get(key_pc, names[key_pc])
         top_name = (spelling or {}).get((key_pc - 1) % 12) or names[(key_pc - 1) % 12]
@@ -354,7 +354,6 @@ def draw(args):
 
 def default_title(args):
     inst = args.tuning or args.instrument
-    window = f"  |  frets {args.start_fret}-{args.frets}" if args.start_fret else ""
     if args.chord:
         pc, root, offsets = parse_chord(args.chord)
         if args.accidental == "auto":
@@ -363,10 +362,10 @@ def default_title(args):
         else:
             names = FLAT_NAMES if args.accidental == "flat" else SHARP_NAMES
             tones = " ".join(names[(pc + o) % 12] for o in offsets)
-        return f"{inst}  |  {args.chord} chord tones: {tones}{window}"
+        return f"{inst}  |  {args.chord} chord tones: {tones}"
     labels = {"note": "Note names", "jianpu": "Jianpu (1 = %s)" % args.key, "octave": "Notes + octave"}
     scale = "chromatic" if args.scale == "all" else f"{args.key} {args.scale}"
-    return f"{inst}  |  {scale}  |  {labels[args.labels]}{window}"
+    return f"{inst}  |  {scale}  |  {labels[args.labels]}"
 
 
 def main(argv=None):
@@ -398,6 +397,8 @@ def main(argv=None):
     p.add_argument("--color-by", choices=["degree", "octave"], default="degree",
                    help="degree = root red, others blue (default); "
                         "octave = one colour per octave counted from the root, root ringed")
+    p.add_argument("--legend", action="store_true",
+                   help="with --color-by octave, add a colour key (e.g. C2-B2) under the board")
     p.add_argument("--theme", choices=THEMES, default="light")
     p.add_argument("--lefty", action="store_true", help="mirror for left-handed players")
     p.add_argument("--zoom", type=float, default=2.0, help="image scale factor (default 2)")
