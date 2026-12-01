@@ -258,8 +258,7 @@ def draw(args):
     r = int(15 * k)                 # note dot radius
     left = (70 if show_open else 30) * k   # room for open-string labels + nut
     top = (70 if args.title else 30) * k
-    if args.subtitle:
-        top += 26 * k
+
     by_octave = args.color_by == "octave"
     bottom = (90 if by_octave and args.legend else 50) * k   # fret numbers (+ octave legend)
     right = 30 * k
@@ -403,8 +402,7 @@ def draw(args):
             size -= k
             f_title = load_font(int(size))
         d.text((W / 2, 32 * k), args.title, fill=theme["text"], font=f_title, anchor="mm")
-    if args.subtitle:
-        d.text((W / 2, 64 * k), args.subtitle, fill=theme["other_text"], font=load_font(int(18 * k)), anchor="mm")
+
 
     ext = os.path.splitext(args.output)[1].lower()
     if ext in (".jpg", ".jpeg"):
@@ -414,25 +412,12 @@ def draw(args):
     return args.output
 
 
-def chord_note_names(args):
-    """Chord tones as letter names, e.g. 'C E G (B)' (brackets match --mark-extensions)."""
-    pc, root, offsets = parse_chord(args.chord)
-    spelled = chord_spelling(root, offsets)
-    parts = [spelled[(pc + o) % 12] for o in offsets]
-    if args.mark_extensions:
-        parts = [f"({t})" if chord_degree(o, offsets) not in (0, 2, 4) else t
-                 for t, o in zip(parts, offsets)]
-    return " ".join(parts)
-
-
 def default_title(args):
     inst = args.tuning or args.instrument
     if args.chord:
         pc, root, offsets = parse_chord(args.chord)
-        if args.labels == "jianpu":
-            table = {"sharp": JIANPU_SHARP, "flat": JIANPU_FLAT}.get(args.accidental, JIANPU_MIXED)
-            tones = " ".join(table[o % 12] for o in offsets)
-        elif args.accidental == "auto":
+        # Titles name the chord tones by letter even when the dots use jianpu numbers.
+        if args.accidental in ("auto",) or args.labels == "jianpu":
             spelled = chord_spelling(root, offsets)
             tones = " ".join(spelled[(pc + o) % 12] for o in offsets)
         else:
@@ -508,10 +493,7 @@ def main(argv=None):
         args.accidental = "flat" if args.key in ("F", "Bb", "Eb", "Ab", "Db", "Gb") else "sharp"
     if args.title is None:
         args.title = default_title(args)
-        # jianpu chord titles get the letter names on a second line
-        args.subtitle = chord_note_names(args) if args.chord and args.labels == "jianpu" else ""
-    else:
-        args.subtitle = ""
+
     try:
         out = draw(args)
     except ValueError as e:

@@ -112,7 +112,7 @@ python fretboard.py -o samples/bass6_C_major_notes.png -i bass6 -k C -s major --
 
 - `--color-by octave`：同一個八度的音用同一個顏色（從根音往上算），根音加黑框；加 `--legend` 會在圖下方顯示顏色對照。
 - `--with-scale`：把和弦所屬的大調或小調音階其他音用白底點標出（小和弦用自然小調，其他用大調；也可指定，例如 `--with-scale mixolydian`）。
-- `-l jianpu`：用數字取代音名，以和弦根音為 1；標題下方會再用一行小字列出組成音的音名，例如「C E G (B)」。
+- `-l jianpu`：琴格上用數字取代音名，以和弦根音為 1；標題仍寫音名，例如「C / Cmaj7: C E G (B)」。
 - `--mark-extensions`：三和弦以外的音（七度、九度…）畫成空心圈，一張圖同時看三和弦和七和弦，例如 C / Cmaj7。也可指定其他樣式：`square`、`diamond`、`half`、`dashed`。
 
 ```bash
