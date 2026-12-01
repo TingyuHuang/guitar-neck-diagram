@@ -108,19 +108,19 @@ python fretboard.py -o samples/bass6_C_major_notes.png -i bass6 -k C -s major --
 
 ### 4 弦貝斯和弦組成音：C、Cm、Cmaj7、C7（只畫必要的琴格）
 
-用 `-c` 指定和弦，圖上只顯示和弦組成音，根音標紅；`-f 5` 只畫到第 5 格。Cm 畫到第 6 格，包含 A 弦第 6 格的 Eb。
+用 `-c` 指定和弦，圖上只顯示和弦組成音，根音標紅；`--start-fret 2 -f 5` 只畫第 2–5 格（不畫空弦和第 1 格）。Cm 畫到第 6 格，包含 A 弦第 6 格的 Eb。
 
 ```bash
-python fretboard.py -i bass4 -c C -f 5 -o samples/bass4_C_chord_0-5.png
-python fretboard.py -i bass4 -c Cm -f 6 -o samples/bass4_Cm_chord_0-6.png
-python fretboard.py -i bass4 -c Cmaj7 -f 5 -o samples/bass4_Cmaj7_chord_0-5.png
-python fretboard.py -i bass4 -c C7 -f 5 -o samples/bass4_C7_chord_0-5.png
+python fretboard.py -i bass4 -c C --start-fret 2 -f 5 -o samples/bass4_C_chord_2-5.png
+python fretboard.py -i bass4 -c Cm --start-fret 2 -f 6 -o samples/bass4_Cm_chord_2-6.png
+python fretboard.py -i bass4 -c Cmaj7 --start-fret 2 -f 5 -o samples/bass4_Cmaj7_chord_2-5.png
+python fretboard.py -i bass4 -c C7 --start-fret 2 -f 5 -o samples/bass4_C7_chord_2-5.png
 ```
 
-![C chord](samples/bass4_C_chord_0-5.png)
-![Cm chord](samples/bass4_Cm_chord_0-6.png)
-![Cmaj7 chord](samples/bass4_Cmaj7_chord_0-5.png)
-![C7 chord](samples/bass4_C7_chord_0-5.png)
+![C chord](samples/bass4_C_chord_2-5.png)
+![Cm chord](samples/bass4_Cm_chord_2-6.png)
+![Cmaj7 chord](samples/bass4_Cmaj7_chord_2-5.png)
+![C7 chord](samples/bass4_C7_chord_2-5.png)
 
 想看其他把位，用 `--start-fret` 裁切指板，例如第 7–11 格、簡譜（和弦音會顯示成 1 b3 5 b7）：
 
