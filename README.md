@@ -106,21 +106,21 @@ python fretboard.py -o samples/bass6_C_major_notes.png -i bass6 -k C -s major --
 
 ![bass6 C major notes](samples/bass6_C_major_notes.png)
 
-### 和弦組成音：C、Cm、Cmaj7、C7（只畫 0–5 格）
+### 4 弦貝斯和弦組成音：C、Cm、Cmaj7、C7（只畫 0–5 格）
 
 用 `-c` 指定和弦，圖上只顯示和弦組成音，根音標紅；`-f 5` 只畫到第 5 格。
 
 ```bash
-python fretboard.py -c C     -f 5 -o samples/guitar_C_chord_0-5.png
-python fretboard.py -c Cm    -f 5 -o samples/guitar_Cm_chord_0-5.png
-python fretboard.py -c Cmaj7 -f 5 -o samples/guitar_Cmaj7_chord_0-5.png
-python fretboard.py -c C7    -f 5 -o samples/guitar_C7_chord_0-5.png
+python fretboard.py -i bass4 -c C -f 5 -o samples/bass4_C_chord_0-5.png
+python fretboard.py -i bass4 -c Cm -f 5 -o samples/bass4_Cm_chord_0-5.png
+python fretboard.py -i bass4 -c Cmaj7 -f 5 -o samples/bass4_Cmaj7_chord_0-5.png
+python fretboard.py -i bass4 -c C7 -f 5 -o samples/bass4_C7_chord_0-5.png
 ```
 
-![C chord](samples/guitar_C_chord_0-5.png)
-![Cm chord](samples/guitar_Cm_chord_0-5.png)
-![Cmaj7 chord](samples/guitar_Cmaj7_chord_0-5.png)
-![C7 chord](samples/guitar_C7_chord_0-5.png)
+![C chord](samples/bass4_C_chord_0-5.png)
+![Cm chord](samples/bass4_Cm_chord_0-5.png)
+![Cmaj7 chord](samples/bass4_Cmaj7_chord_0-5.png)
+![C7 chord](samples/bass4_C7_chord_0-5.png)
 
 想看其他把位，用 `--start-fret` 裁切指板，例如第 7–11 格、簡譜（和弦音會顯示成 1 b3 5 b7）：
 
