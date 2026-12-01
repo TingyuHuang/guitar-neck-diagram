@@ -87,6 +87,13 @@ def chord_degree(offset, offsets):
             9: 5, 10: 6, 11: 6}[offset]
 
 
+def triad_name(root, offsets):
+    """The triad under a chord, e.g. Cm7 -> 'Cm', Cmaj7 -> 'C', Cm7b5 -> 'Cdim'."""
+    third = 3 if 3 in offsets and 4 not in offsets else 4
+    fifth = 6 if 6 in offsets and 7 not in offsets else 8 if 8 in offsets and 7 not in offsets else 7
+    return root + {(4, 7): "", (3, 7): "m", (3, 6): "dim", (4, 8): "aug"}.get((third, fifth), "")
+
+
 def chord_spelling(root, offsets):
     """Name each chord tone by its letter, e.g. Cm -> {0: 'C', 3: 'Eb', 7: 'G'}."""
     root_letter = LETTERS.index(root[0].upper())
@@ -222,8 +229,10 @@ def draw(args):
         raise SystemExit("tuning notes need an octave number, e.g. E2 A2 D3")
     spelling = None
     scale_bg = set()  # scale notes drawn as white dots behind a chord
+    extensions = set()  # chord tones beyond the triad, for --mark-extensions
     if args.chord:
         key_pc, root, offsets = parse_chord(args.chord)
+        extensions = {(key_pc + o) % 12 for o in offsets if chord_degree(o, offsets) not in (0, 2, 4)}
         if args.with_scale:
             name = args.with_scale
             if name == "auto":  # minor third without a major third -> minor
@@ -338,7 +347,12 @@ def draw(args):
                 fill, txt, edge = theme["root"], theme["root_text"], None
             else:
                 fill, txt, edge = theme["dot"], theme["dot_text"], None
-            d.ellipse([cx - r, y - r, cx + r, y + r], fill=fill, outline=edge, width=ew)
+            if args.mark_extensions and in_scale and pc in extensions:
+                # tones beyond the triad (7th, 9th ...) are drawn as rounded squares
+                d.rounded_rectangle([cx - r, y - r, cx + r, y + r], radius=r * 0.35,
+                                    fill=fill, outline=edge, width=ew)
+            else:
+                d.ellipse([cx - r, y - r, cx + r, y + r], fill=fill, outline=edge, width=ew)
             d.text((cx, y), label_for(midi, key_pc, args.labels, args.accidental, spelling),
                    fill=txt, font=f_dot, anchor="mm")
 
@@ -389,6 +403,12 @@ def default_title(args):
         else:
             names = FLAT_NAMES if args.accidental == "flat" else SHARP_NAMES
             tones = " ".join(names[(pc + o) % 12] for o in offsets)
+        if args.mark_extensions:
+            parts = tones.split()
+            ext = [chord_degree(o, offsets) not in (0, 2, 4) for o in offsets]
+            if any(ext):
+                tones = " ".join(f"({t})" if e else t for t, e in zip(parts, ext))
+                return f"{triad_name(root, offsets)} / {args.chord}: {tones}"
         return f"{args.chord}: {tones}"
     labels = {"note": "Note names", "jianpu": "Jianpu (1 = %s)" % args.key, "octave": "Notes + octave"}
     scale = "chromatic" if args.scale == "all" else f"{args.key} {args.scale}"
@@ -427,6 +447,9 @@ def main(argv=None):
     p.add_argument("--with-scale", nargs="?", const="auto", choices=["auto"] + list(SCALES),
                    help="with --chord, also mark this scale's other notes as white dots "
                         "(auto / no value: minor for minor chords, major otherwise)")
+    p.add_argument("--mark-extensions", action="store_true",
+                   help="with --chord, draw tones beyond the triad (7th, 9th ...) as squares, "
+                        "so one diagram shows e.g. both C and Cmaj7")
     p.add_argument("--legend", action="store_true",
                    help="with --color-by octave, add a colour key (e.g. C2-B2) under the board")
     p.add_argument("--theme", choices=THEMES, default="light")
