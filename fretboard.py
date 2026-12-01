@@ -258,6 +258,8 @@ def draw(args):
     r = int(15 * k)                 # note dot radius
     left = (70 if show_open else 30) * k   # room for open-string labels + nut
     top = (70 if args.title else 30) * k
+    if args.subtitle:
+        top += 26 * k
     by_octave = args.color_by == "octave"
     bottom = (90 if by_octave and args.legend else 50) * k   # fret numbers (+ octave legend)
     right = 30 * k
@@ -347,14 +349,34 @@ def draw(args):
                 fill, txt, edge = theme["root"], theme["root_text"], None
             else:
                 fill, txt, edge = theme["dot"], theme["dot_text"], None
-            if args.mark_extensions and in_scale and pc in extensions:
-                # tones beyond the triad (7th, 9th ...) are drawn as rounded squares
-                d.rounded_rectangle([cx - r, y - r, cx + r, y + r], radius=r * 0.35,
-                                    fill=fill, outline=edge, width=ew)
+            style = args.mark_extensions if in_scale and pc in extensions else None
+            box = [cx - r, y - r, cx + r, y + r]
+            if style == "square":
+                d.rounded_rectangle(box, radius=r * 0.35, fill=fill, outline=edge, width=ew)
+            elif style == "diamond":
+                q = r * 1.2
+                d.polygon([(cx, y - q), (cx + q, y), (cx, y + q), (cx - q, y)], fill=fill,
+                          outline=edge, width=ew)
+            elif style == "ring":  # hollow: white inside, thick ring and text in the colour (default)
+                d.ellipse(box, fill=theme["other"], outline=fill, width=max(2, int(4 * k)))
+                txt = fill
+            elif style == "half":  # left half coloured, right half white
+                d.ellipse(box, fill=theme["other"])
+                d.pieslice(box, 90, 270, fill=fill)
+                d.ellipse(box, outline=edge or fill, width=max(2, int(2 * k)))
+                txt = theme["text"]
+            elif style == "dashed":  # coloured dot with a dashed outer ring
+                d.ellipse(box, fill=fill)
+                rr, n = r + 4 * k, 12
+                for j in range(n):
+                    a0 = 360 / n * j
+                    d.arc([cx - rr, y - rr, cx + rr, y + rr], a0, a0 + 360 / n / 2,
+                          fill=fill, width=max(2, int(2 * k)))
             else:
                 d.ellipse([cx - r, y - r, cx + r, y + r], fill=fill, outline=edge, width=ew)
+            halo = dict(stroke_width=max(1, int(2 * k)), stroke_fill="#ffffff") if style == "half" else {}
             d.text((cx, y), label_for(midi, key_pc, args.labels, args.accidental, spelling),
-                   fill=txt, font=f_dot, anchor="mm")
+                   fill=txt, font=f_dot, anchor="mm", **halo)
 
     if by_octave and args.legend and octaves_used:
         names = FLAT_NAMES if args.accidental == "flat" else SHARP_NAMES
@@ -381,6 +403,8 @@ def draw(args):
             size -= k
             f_title = load_font(int(size))
         d.text((W / 2, 32 * k), args.title, fill=theme["text"], font=f_title, anchor="mm")
+    if args.subtitle:
+        d.text((W / 2, 64 * k), args.subtitle, fill=theme["other_text"], font=load_font(int(18 * k)), anchor="mm")
 
     ext = os.path.splitext(args.output)[1].lower()
     if ext in (".jpg", ".jpeg"):
@@ -388,6 +412,17 @@ def draw(args):
     else:
         img.save(args.output, "PNG")
     return args.output
+
+
+def chord_note_names(args):
+    """Chord tones as letter names, e.g. 'C E G (B)' (brackets match --mark-extensions)."""
+    pc, root, offsets = parse_chord(args.chord)
+    spelled = chord_spelling(root, offsets)
+    parts = [spelled[(pc + o) % 12] for o in offsets]
+    if args.mark_extensions:
+        parts = [f"({t})" if chord_degree(o, offsets) not in (0, 2, 4) else t
+                 for t, o in zip(parts, offsets)]
+    return " ".join(parts)
 
 
 def default_title(args):
@@ -447,9 +482,10 @@ def main(argv=None):
     p.add_argument("--with-scale", nargs="?", const="auto", choices=["auto"] + list(SCALES),
                    help="with --chord, also mark this scale's other notes as white dots "
                         "(auto / no value: minor for minor chords, major otherwise)")
-    p.add_argument("--mark-extensions", action="store_true",
-                   help="with --chord, draw tones beyond the triad (7th, 9th ...) as squares, "
-                        "so one diagram shows e.g. both C and Cmaj7")
+    p.add_argument("--mark-extensions", nargs="?", const="ring",
+                   choices=["square", "diamond", "ring", "half", "dashed"],
+                   help="with --chord, draw tones beyond the triad (7th, 9th ...) in another "
+                        "style (default ring: hollow dot) so one diagram shows e.g. both C and Cmaj7")
     p.add_argument("--legend", action="store_true",
                    help="with --color-by octave, add a colour key (e.g. C2-B2) under the board")
     p.add_argument("--theme", choices=THEMES, default="light")
@@ -472,6 +508,10 @@ def main(argv=None):
         args.accidental = "flat" if args.key in ("F", "Bb", "Eb", "Ab", "Db", "Gb") else "sharp"
     if args.title is None:
         args.title = default_title(args)
+        # jianpu chord titles get the letter names on a second line
+        args.subtitle = chord_note_names(args) if args.chord and args.labels == "jianpu" else ""
+    else:
+        args.subtitle = ""
     try:
         out = draw(args)
     except ValueError as e:
