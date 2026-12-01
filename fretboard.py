@@ -110,6 +110,9 @@ INSTRUMENTS = {
     "ukulele": "G4 C4 E4 A4",
 }
 
+# Fill colours for --color-by octave, cycled by octave number.
+OCTAVE_COLORS = ["#2f6db5", "#e07b28", "#3a9a4a", "#8e5bb5", "#c2457a", "#1f9aa6"]
+
 INLAYS = [3, 5, 7, 9, 15, 17, 19, 21]
 DOUBLE_INLAYS = [12, 24]
 
@@ -222,7 +225,8 @@ def draw(args):
     r = int(15 * k)                 # note dot radius
     left = (70 if show_open else 30) * k   # room for open-string labels + nut
     top = (70 if args.title else 30) * k
-    bottom = 50 * k                 # fret numbers
+    by_octave = args.color_by == "octave"
+    bottom = (90 if by_octave else 50) * k   # fret numbers (+ octave legend)
     right = 30 * k
     xs = fret_positions(first, last, fret_w, args.spacing)
     board_w = xs[-1]
@@ -281,6 +285,7 @@ def draw(args):
         d.text((cx, top + board_h + pad + 16 * k), str(f), fill=theme["text"], font=f_small, anchor="mm")
 
     # notes
+    octaves_used = set()
     for i, open_midi in enumerate(tuning):
         y = string_y(i)
         for f in ([0] if show_open else []) + list(range(first, last + 1)):
@@ -293,15 +298,44 @@ def draw(args):
                 cx = X(-left * 0.5)
             else:
                 cx = cell_x(f)
+            ew = max(1, int(k))
             if not in_scale:
                 fill, txt, edge = theme["other"], theme["other_text"], theme["other_edge"]
+            elif by_octave:
+                # Octaves count up from the key / chord root, so C2 E2 G2 B2
+                # share a colour and C3 starts the next one.
+                octave = (midi - key_pc) // 12 - 1
+                octaves_used.add(octave)
+                fill, txt = OCTAVE_COLORS[octave % len(OCTAVE_COLORS)], theme["dot_text"]
+                edge = None
+                if pc == key_pc and (args.labels == "jianpu" or args.highlight_root or args.chord):
+                    edge, ew = theme["text"], max(2, int(3 * k))  # root: dark ring
             elif pc == key_pc and (args.labels == "jianpu" or args.highlight_root or args.chord):
                 fill, txt, edge = theme["root"], theme["root_text"], None
             else:
                 fill, txt, edge = theme["dot"], theme["dot_text"], None
-            d.ellipse([cx - r, y - r, cx + r, y + r], fill=fill, outline=edge, width=max(1, int(k)))
+            d.ellipse([cx - r, y - r, cx + r, y + r], fill=fill, outline=edge, width=ew)
             d.text((cx, y), label_for(midi, key_pc, args.labels, args.accidental, spelling),
                    fill=txt, font=f_dot, anchor="mm")
+
+    if by_octave and octaves_used:
+        names = FLAT_NAMES if args.accidental == "flat" else SHARP_NAMES
+        root = (spelling or {}).get(key_pc, names[key_pc])
+        top_name = (spelling or {}).get((key_pc - 1) % 12) or names[(key_pc - 1) % 12]
+        items = []
+        for o in sorted(octaves_used):
+            lo = key_pc + 12 * (o + 1)
+            hi = lo + 11
+            items.append((OCTAVE_COLORS[o % len(OCTAVE_COLORS)],
+                          f"{root}{lo // 12 - 1}-{top_name}{hi // 12 - 1}"))
+        lr, sp = 8 * k, 14 * k
+        widths = [2 * lr + 6 * k + d.textlength(t, font=f_small) for _, t in items]
+        x = (W - sum(widths) - sp * (len(items) - 1)) / 2
+        ly = top + board_h + pad + 50 * k
+        for (col, text), w in zip(items, widths):
+            d.ellipse([x, ly - lr, x + 2 * lr, ly + lr], fill=col)
+            d.text((x + 2 * lr + 6 * k, ly), text, fill=theme["text"], font=f_small, anchor="lm")
+            x += w + sp
 
     if args.title:
         size = 22 * k  # shrink long titles so they fit narrow (cropped) boards
@@ -361,6 +395,9 @@ def main(argv=None):
                    help="colour the tonic in note mode too (always on for jianpu)")
     p.add_argument("--spacing", choices=["equal", "real"], default="equal",
                    help="equal-width frets or real fret proportions")
+    p.add_argument("--color-by", choices=["degree", "octave"], default="degree",
+                   help="degree = root red, others blue (default); "
+                        "octave = one colour per octave counted from the root, root ringed")
     p.add_argument("--theme", choices=THEMES, default="light")
     p.add_argument("--lefty", action="store_true", help="mirror for left-handed players")
     p.add_argument("--zoom", type=float, default=2.0, help="image scale factor (default 2)")

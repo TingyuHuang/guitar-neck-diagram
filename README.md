@@ -108,13 +108,13 @@ python fretboard.py -o samples/bass6_C_major_notes.png -i bass6 -k C -s major --
 
 ### 4 弦貝斯和弦組成音：C、Cm、Cmaj7、C7（只畫必要的琴格）
 
-用 `-c` 指定和弦，圖上只顯示和弦組成音，根音標紅；`--start-fret 2 -f 5` 只畫第 2–5 格（不畫空弦和第 1 格）。Cm 第 2 格沒有和弦音，所以畫第 3–6 格，包含 A 弦第 6 格的 Eb。
+用 `-c` 指定和弦，圖上只顯示和弦組成音，根音標紅；`--start-fret 2 -f 5` 只畫第 2–5 格（不畫空弦和第 1 格）。Cm 第 2 格沒有和弦音，所以畫第 3–6 格，包含 A 弦第 6 格的 Eb。`--color-by octave` 讓同一個八度的音用同一個顏色（從根音往上算一個八度，例如 C2–B2），根音加黑框，圖下方有顏色對照。
 
 ```bash
-python fretboard.py -i bass4 -c C --start-fret 2 -f 5 -o samples/bass4_C_chord_2-5.png
-python fretboard.py -i bass4 -c Cm --start-fret 3 -f 6 -o samples/bass4_Cm_chord_3-6.png
-python fretboard.py -i bass4 -c Cmaj7 --start-fret 2 -f 5 -o samples/bass4_Cmaj7_chord_2-5.png
-python fretboard.py -i bass4 -c C7 --start-fret 2 -f 5 -o samples/bass4_C7_chord_2-5.png
+python fretboard.py -i bass4 -c C --start-fret 2 -f 5 --color-by octave -o samples/bass4_C_chord_2-5.png
+python fretboard.py -i bass4 -c Cm --start-fret 3 -f 6 --color-by octave -o samples/bass4_Cm_chord_3-6.png
+python fretboard.py -i bass4 -c Cmaj7 --start-fret 2 -f 5 --color-by octave -o samples/bass4_Cmaj7_chord_2-5.png
+python fretboard.py -i bass4 -c C7 --start-fret 2 -f 5 --color-by octave -o samples/bass4_C7_chord_2-5.png
 ```
 
 四張合成一張（[`samples/bass4_C_chords_all.png`](samples/bass4_C_chords_all.png)）：
@@ -143,6 +143,7 @@ python fretboard.py -c Cm7 --start-fret 7 -f 11 -l jianpu -o cm7_7-11.png
 | `--accidental` | `sharp` / `flat` / `auto`；簡譜 auto 會用 #4、b3、b6、b7 這類常見寫法 |
 | `--highlight-root` | 音名模式也把主音標紅（簡譜模式一律標紅 1） |
 | `--spacing` | `equal` 等寬格（預設）或 `real` 真實琴格比例 |
+| `--color-by` | `degree`（預設，根音紅、其他藍）或 `octave`（同一個八度同色，從根音算起；根音加黑框） |
 | `--theme` | `light` / `dark` |
 | `--lefty` | 左手琴鏡像 |
 | `--zoom` | 圖片放大倍率（預設 2） |
