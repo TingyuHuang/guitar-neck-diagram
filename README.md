@@ -108,13 +108,13 @@ python fretboard.py -o samples/bass6_C_major_notes.png -i bass6 -k C -s major --
 
 ### 4 弦貝斯和弦組成音：C、Cm、Cmaj7、C7（只畫必要的琴格）
 
-用 `-c` 指定和弦，圖上只顯示和弦組成音，根音標紅；`--start-fret 2 -f 5` 只畫第 2–5 格（不畫空弦和第 1 格）。Cm 第 2 格沒有和弦音，所以畫第 3–6 格，包含 A 弦第 6 格的 Eb。`--color-by octave` 讓同一個八度的音用同一個顏色（從根音往上算一個八度，例如 C2–B2），根音加黑框。加 `--legend` 可在圖下方顯示顏色對照（例如 C2–B2）。`--with-scale` 會把和弦所屬的大調或小調音階其他音用白底點標在琴格上（小和弦用自然小調，其他用大調；也可指定，例如 `--with-scale mixolydian`）。
+用 `-c` 指定和弦，圖上只顯示和弦組成音，根音標紅；`--start-fret 2 -f 5` 只畫第 2–5 格（不畫空弦和第 1 格）。Cm 第 2 格沒有和弦音，所以畫第 3–6 格，包含 A 弦第 6 格的 Eb。`--color-by octave` 讓同一個八度的音用同一個顏色（從根音往上算一個八度，例如 C2–B2），根音加黑框。加 `--legend` 可在圖下方顯示顏色對照（例如 C2–B2）。`--with-scale` 會把和弦所屬的大調或小調音階其他音用白底點標在琴格上（小和弦用自然小調，其他用大調；也可指定，例如 `--with-scale mixolydian`）。`-l jianpu` 用數字取代音名，以和弦根音為 1，例如 Cm 寫成 1 b3 5。
 
 ```bash
-python fretboard.py -i bass4 -c C --start-fret 2 -f 5 --color-by octave --with-scale -o samples/bass4_C_chord_2-5.png
-python fretboard.py -i bass4 -c Cm --start-fret 3 -f 6 --color-by octave --with-scale -o samples/bass4_Cm_chord_3-6.png
-python fretboard.py -i bass4 -c Cmaj7 --start-fret 2 -f 5 --color-by octave --with-scale -o samples/bass4_Cmaj7_chord_2-5.png
-python fretboard.py -i bass4 -c C7 --start-fret 2 -f 5 --color-by octave --with-scale -o samples/bass4_C7_chord_2-5.png
+python fretboard.py -i bass4 -c C --start-fret 2 -f 5 --color-by octave --with-scale -l jianpu -o samples/bass4_C_chord_2-5.png
+python fretboard.py -i bass4 -c Cm --start-fret 3 -f 6 --color-by octave --with-scale -l jianpu -o samples/bass4_Cm_chord_3-6.png
+python fretboard.py -i bass4 -c Cmaj7 --start-fret 2 -f 5 --color-by octave --with-scale -l jianpu -o samples/bass4_Cmaj7_chord_2-5.png
+python fretboard.py -i bass4 -c C7 --start-fret 2 -f 5 --color-by octave --with-scale -l jianpu -o samples/bass4_C7_chord_2-5.png
 ```
 
 四張合成一張（[`samples/bass4_C_chords_all.png`](samples/bass4_C_chords_all.png)）：

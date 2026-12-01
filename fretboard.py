@@ -380,7 +380,10 @@ def default_title(args):
     inst = args.tuning or args.instrument
     if args.chord:
         pc, root, offsets = parse_chord(args.chord)
-        if args.accidental == "auto":
+        if args.labels == "jianpu":
+            table = {"sharp": JIANPU_SHARP, "flat": JIANPU_FLAT}.get(args.accidental, JIANPU_MIXED)
+            tones = " ".join(table[o % 12] for o in offsets)
+        elif args.accidental == "auto":
             spelled = chord_spelling(root, offsets)
             tones = " ".join(spelled[(pc + o) % 12] for o in offsets)
         else:
