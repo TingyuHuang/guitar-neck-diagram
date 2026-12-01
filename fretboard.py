@@ -362,7 +362,7 @@ def default_title(args):
         else:
             names = FLAT_NAMES if args.accidental == "flat" else SHARP_NAMES
             tones = " ".join(names[(pc + o) % 12] for o in offsets)
-        return f"{args.chord} chord tones: {tones}"
+        return f"{args.chord}: {tones}"
     labels = {"note": "Note names", "jianpu": "Jianpu (1 = %s)" % args.key, "octave": "Notes + octave"}
     scale = "chromatic" if args.scale == "all" else f"{args.key} {args.scale}"
     return f"{inst}  |  {scale}  |  {labels[args.labels]}"
