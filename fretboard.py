@@ -100,6 +100,20 @@ def chord_spelling(root, offsets):
     return names
 
 
+def scale_spelling(root, offsets):
+    """Name the notes of a 7-note scale one letter apart, e.g. C minor -> Eb Ab Bb."""
+    if len(offsets) != 7:
+        return {}
+    root_letter = LETTERS.index(root[0].upper())
+    root_pc = parse_note(root) % 12
+    names = {}
+    for step, o in enumerate(sorted(offsets)):
+        li = (root_letter + step) % 7
+        diff = (root_pc + o - LETTER_PC[li] + 6) % 12 - 6
+        names[(root_pc + o) % 12] = LETTERS[li] + ("#" * diff if diff > 0 else "b" * -diff)
+    return names
+
+
 # Tunings are listed from the lowest (thickest) string to the highest.
 INSTRUMENTS = {
     "guitar": "E2 A2 D3 G3 B3 E4",
@@ -207,10 +221,20 @@ def draw(args):
     if any(n < 12 for n in tuning):
         raise SystemExit("tuning notes need an octave number, e.g. E2 A2 D3")
     spelling = None
+    scale_bg = set()  # scale notes drawn as white dots behind a chord
     if args.chord:
         key_pc, root, offsets = parse_chord(args.chord)
+        if args.with_scale:
+            name = args.with_scale
+            if name == "auto":  # minor third without a major third -> minor
+                name = "minor" if 3 in offsets and 4 not in offsets else "major"
+            bg_offsets = SCALES[name]
+            scale_bg = set((key_pc + s) % 12 for s in bg_offsets)
         if args.accidental == "auto":
-            spelling = chord_spelling(root, offsets)
+            spelling = {}
+            if args.with_scale:
+                spelling.update(scale_spelling(root, bg_offsets))
+            spelling.update(chord_spelling(root, offsets))
     else:
         key_pc, offsets = parse_note(args.key) % 12, SCALES[args.scale]
     scale = set((key_pc + s) % 12 for s in offsets)
@@ -292,7 +316,7 @@ def draw(args):
             midi = open_midi + f
             pc = midi % 12
             in_scale = pc in scale
-            if not in_scale and not args.show_all:
+            if not in_scale and not args.show_all and pc not in scale_bg:
                 continue
             if f == 0:
                 cx = X(-left * 0.5)
@@ -397,6 +421,9 @@ def main(argv=None):
     p.add_argument("--color-by", choices=["degree", "octave"], default="degree",
                    help="degree = root red, others blue (default); "
                         "octave = one colour per octave counted from the root, root ringed")
+    p.add_argument("--with-scale", nargs="?", const="auto", choices=["auto"] + list(SCALES),
+                   help="with --chord, also mark this scale's other notes as white dots "
+                        "(auto / no value: minor for minor chords, major otherwise)")
     p.add_argument("--legend", action="store_true",
                    help="with --color-by octave, add a colour key (e.g. C2-B2) under the board")
     p.add_argument("--theme", choices=THEMES, default="light")
